@@ -3,20 +3,23 @@ const router = express.Router();
 const Product = require('../models/productModel'); 
 
 // Import your controller functions here
-const { getProducts,getProduct,createProduct,updateProduct,deleteProduct } = require('../controllers/productController');
-
+const { getProducts, getProduct, createProduct, updateProduct, deleteProduct } = require('../controllers/productController');
 
 // 1. Home/Welcome test route for this router
+// Accessible at: GET http://localhost:3000/api/
 router.get('/', (req, res) => {
   res.send('Hello NODE API, My name is Simangaliso');
 });
 
 // 2. GET ROUTE: Fetch all products (Cleaned up using the Controller)
-// Accessible at: GET http://localhost:3000/api/products
-router.get('/products', getProducts); // <-- Look how clean this is now!
+// FIX: Changed from '/products' to '/' because '/api' is already prepended in server.js
+// Accessible at: GET http://localhost:3000/api/
+router.get('/', getProducts); 
 
 // 3. GET ROUTE: Fetch a single product by its unique MongoDB ID
-router.get('/products/:id', async (req, res) => {
+// FIX: Changed from '/products/:id' to '/:id'
+// Accessible at: GET http://localhost:3000/api/:id
+router.get('/:id', async (req, res) => {
   try {
     const { id } = req.params;
     const product = await Product.findById(id);
@@ -33,7 +36,9 @@ router.get('/products/:id', async (req, res) => {
 });
 
 // 4. POST ROUTE: Save a new product to the database
-router.post('/products', async (req, res) => {
+// FIX: Changed from '/products' to '/'
+// Accessible at: POST http://localhost:3000/api/
+router.post('/', async (req, res) => {
   try {
     const product = await Product.create(req.body);
     res.status(201).json(product); 
@@ -44,7 +49,9 @@ router.post('/products', async (req, res) => {
 });
 
 // 5. PUT ROUTE: Update a product in the database by its ID
-router.put('/products/:id', async (req, res) => {
+// FIX: Changed from '/products/:id' to '/:id'
+// Accessible at: PUT http://localhost:3000/api/:id
+router.put('/:id', async (req, res) => {
   try {
     const { id } = req.params;
     const product = await Product.findByIdAndUpdate(id, req.body, { new: true });
@@ -61,7 +68,9 @@ router.put('/products/:id', async (req, res) => {
 });
 
 // 6. DELETE ROUTE: Remove a product from the database by its ID
-router.delete('/products/:id', async (req, res) => {
+// FIX: Changed from '/products/:id' to '/:id'
+// Accessible at: DELETE http://localhost:3000/api/:id
+router.delete('/:id', async (req, res) => {
   try {
     const { id } = req.params;
     const product = await Product.findByIdAndDelete(id);

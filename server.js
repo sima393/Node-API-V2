@@ -2,36 +2,40 @@
 require('dotenv').config(); 
 
 const express = require('express');
+const path = require('path'); 
 const mongoose = require('mongoose');
-const Product = require('./models/productModel'); // <-- 1. IMPORT YOUR MODEL
+const Product = require('./models/productModel'); 
 const productRoute = require('./routes/productRoute');
-const errorMiddleware=require('./middleware/errorMiddleware')
-var cors=require('cors')
+const errorMiddleware = require('./middleware/errorMiddleware');
+const cors = require('cors');
 
 const app = express();
 
 const PORT = process.env.PORT || 3000;
 const MONGO_URL = process.env.MONGO_URL;
 
-var corsOptions={
-  origin:'http://example.com',
-  optionsSuccessStatus:200
-}
-app.use(cors(corsOptions))
+// 1. FIXED CORS: Changed origin to your Vite frontend port so your UI can communicate with it
+const corsOptions = {
+  origin: ['http://localhost:5181', 'http://localhost:5176', 'http://localhost:5177', 'http://localhost:5178', 'http://localhost:5179', 'http://localhost:5180'],
+  optionsSuccessStatus: 200
+};
+app.use(cors(corsOptions));
+
 app.use(express.json());
-app.use(express.urlencoded({ extended: false })); // <-- Added extended: false for standard URL encoding
+app.use(express.urlencoded({ extended: false })); 
+
+app.use('/uploads', express.static(path.join(__dirname, 'uploads'))); 
 
 // Scope your product routes to avoid collisions with the home route
 app.use('/api', productRoute); 
 
-// 1. GET ROUTE: Home/Welcome test route
+// 2. FIXED ROUTE: Removed the 'throw new Error' which was intentionally breaking the root path
 app.get('/', (req, res) => {
-  throw new Error('fake error');
   res.send('Hello NODE API, My name is Simangaliso');
 });
 
-// 2. GET ROUTE: Fetch all products from the database
-app.get('/products', async (req, res) => {
+// 3. FIXED ROUTE PATHS: Changed from singular '/product' to plural '/api/products' to match frontend fetches
+app.get('/api/products', async (req, res) => {
   try {
     const products = await Product.find({});
     res.status(200).json(products);
@@ -41,8 +45,7 @@ app.get('/products', async (req, res) => {
   }
 });
 
-// 3. GET ROUTE: Fetch a single product by its unique MongoDB ID
-app.get('/product/:id', async (req, res) => {
+app.get('/api/products/:id', async (req, res) => {
   try {
     const { id } = req.params;
     const product = await Product.findById(id);
@@ -58,8 +61,7 @@ app.get('/product/:id', async (req, res) => {
   }
 });
 
-// 4. POST ROUTE: Save a new product to the database
-app.post('/product', async (req, res) => {
+app.post('/api/products', async (req, res) => {
   try {
     const product = await Product.create(req.body);
     res.status(200).json(product);
@@ -69,8 +71,7 @@ app.post('/product', async (req, res) => {
   }
 });
 
-// 5. PUT ROUTE: Update a product in the database by its ID
-app.put('/product/:id', async (req, res) => {
+app.put('/api/products/:id', async (req, res) => {
   try {
     const { id } = req.params;
     const product = await Product.findByIdAndUpdate(id, req.body, { new: true });
@@ -86,8 +87,7 @@ app.put('/product/:id', async (req, res) => {
   }
 });
 
-// 6. DELETE ROUTE: Remove a product from the database by its ID
-app.delete('/product/:id', async (req, res) => {
+app.delete('/api/products/:id', async (req, res) => {
   try {
     const { id } = req.params;
     const product = await Product.findByIdAndDelete(id);
@@ -103,14 +103,13 @@ app.delete('/product/:id', async (req, res) => {
   }
 });
 
-// ==========================================
+// Always put error middleware at the very bottom after all routes
+app.use(errorMiddleware);
+
 // MongoDB Connection & Server Initialization
-// ==========================================
 mongoose.connect(MONGO_URL)
 .then(() => {
   console.log('Connected to MongoDB');
-  
-  // 2. FIXED TEMPLATE LITERAL STRINGS HERE (Backticks)
   app.listen(PORT, () => {
     console.log(`Node API app is running on port ${PORT}`);
   });
