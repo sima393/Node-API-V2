@@ -1,0 +1,235 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product CRUD</title>
+    <style>
+        /* Base styles and centering wrapper */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f9fafb;
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* The Main Container Card */
+        .main-container {
+            width: 100%;
+            max-width: 800px;
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            margin-top: 0;
+            margin-bottom: 24px;
+            color: #111827;
+        }
+
+        /* Form Group Grid */
+        .form-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        input[type="text"]:focus {
+            border-color: #2563eb;
+        }
+
+        button {
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            font-size: 14px;
+            transition: background-color 0.2s;
+        }
+
+        #addBtn {
+            background-color: #2563eb;
+            color: white;
+        }
+
+        #addBtn:hover {
+            background-color: #1d4ed8;
+        }
+
+        /* Stylized Product Rows */
+        .product-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background-color: #f3f4f6;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            font-size: 16px;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .edit-btn {
+            background-color: #ffffff;
+            color: #374151;
+            border: 1px solid #d1d5db;
+        }
+
+        .edit-btn:hover {
+            background-color: #f9fafb;
+        }
+
+        .delete-btn {
+            background-color: #fee2e2;
+            color: #dc2626;
+            border: 1px solid #fca5a5;
+        }
+
+        .delete-btn:hover {
+            background-color: #fecaca;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+        <h1>Product Management</h1>
+
+        <div class="form-group">
+            <input type="text" id="productInput" placeholder="Enter product name...">
+            <button id="addBtn">Add Product</button>
+        </div>
+
+        <div id="productsContainer"></div>
+    </div>
+
+    <script>
+        // Always use the backend API server on localhost:3000
+        const API_URL = 'http://localhost:3000/api/products';
+        const productInput = document.getElementById('productInput');
+        const addBtn = document.getElementById('addBtn');
+        const productsContainer = document.getElementById('productsContainer');
+
+        // 1. FETCH AND DISPLAY PRODUCTS FROM BACKEND API
+        async function loadProducts() {
+            try {
+                const response = await fetch(API_URL);
+                if (!response.ok) throw new Error('Network response error');
+                
+                const products = await response.json();
+                
+                // Clear existing old items
+                productsContainer.innerHTML = '';
+
+                if (products.length === 0) {
+                    productsContainer.innerHTML = '<p style="color: #6b7280; text-align: center;">No products found. Add one above!</p>';
+                    return;
+                }
+
+                // Render each product row dynamically
+                products.forEach(product => {
+                    const productRow = document.createElement('div');
+                    productRow.className = 'product-item';
+                    productRow.innerHTML = `
+                        <span>${product.name}</span>
+                        <div class="actions">
+                            <button class="edit-btn" onclick="editProduct('${product._id}', '${product.name}')">Edit</button>
+                            <button class="delete-btn" onclick="deleteProduct('${product._id}')">Delete</button>
+                        </div>
+                    `;
+                    productsContainer.appendChild(productRow);
+                });
+            } catch (error) {
+                console.error('Error fetching data:', error);
+                productsContainer.innerHTML = '<p style="color: #dc2626; text-align: center;">Could not connect to the backend API server.</p>';
+            }
+        }
+
+        // 2. CREATE NEW PRODUCT (POST)
+        async function handleAddProduct() {
+            const name = productInput.value.trim();
+            if (!name) {
+                alert('Please enter a product name');
+                return;
+            }
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: name })
+                });
+
+                if (response.ok) {
+                    productInput.value = ''; // Reset text input
+                    loadProducts();          // Live reload the list
+                }
+            } catch (error) {
+                console.error('Error adding product:', error);
+            }
+        }
+
+        // 3. DELETE PRODUCT (DELETE)
+        async function deleteProduct(id) {
+            if (!confirm('Are you sure you want to delete this product?')) return;
+
+            try {
+                const response = await fetch(`${API_URL}/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    loadProducts(); // Live reload list
+                }
+            } catch (error) {
+                console.error('Error deleting product:', error);
+            }
+        }
+
+        // 4. EDIT PRODUCT (PUT)
+        async function editProduct(id, currentName) {
+            const newName = prompt('Update product name:', currentName);
+            if (!newName || newName.trim() === '') return;
+
+            try {
+                const response = await fetch(`${API_URL}/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: newName.trim() })
+                });
+
+                if (response.ok) {
+                    loadProducts();
+                }
+            } catch (error) {
+                console.error('Error updating product:', error);
+            }
+        }
+
+        // Event listeners to boot operations
+        addBtn.addEventListener('click', handleAddProduct);
+        window.addEventListener('DOMContentLoaded', loadProducts);
+    </script>
+</body>
+</html>

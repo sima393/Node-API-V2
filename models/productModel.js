@@ -1,33 +1,31 @@
-const mongoose=require('mongoose')
+const mongoose = require('mongoose');
 
-const productSchema=mongoose.Schema(
+const productSchema = mongoose.Schema(
     {
         name: {
             type: String,
-            required:[true,'Please enter the product name']
+            required: [true, 'Please enter the product name']
         },
         quantity: {
             type: Number,
-            required: true,
-            default:0,
+            required: false, // Changed to false
+            default: 0,
         },
-        price:{
-            type:Number,
-            required:true,
+        price: {
+            type: Number,
+            required: false, // Changed to false
+            default: 0       // Added a default fallback value
         },
-        image:{
-            type:String,
-            required:false,
-
+        image: {
+            type: String,
+            required: false,
         }
     },
     {
-        timestamps:true
-
+        timestamps: true
     }
-)
+);
 
-const Product=mongoose.model('Product', productSchema);
+const Product = mongoose.model('Product', productSchema);
 
-module.exports=Product;
-
+module.exports = Product;

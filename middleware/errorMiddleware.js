@@ -1,7 +1,9 @@
 const errorMiddleware = (err, req, res, next) => {
     console.log('here is an error middleware');
-    // FIX: Changed "res.ststusCode" to "res.statusCode"
-    const statusCode = res.statusCode ? res.statusCode : 500;
+    
+    // If the status code is still 200 (default), change it to 500. Otherwise use the set error code.
+    const statusCode = res.statusCode === 200 ? 500 : res.statusCode;
+    
     res.status(statusCode);
     res.json({
         message: err.message,
