@@ -14,9 +14,9 @@ app.use(express.json());
 app.use(cors());
 app.use(express.static(path.join(__dirname, "public")));
 
-// Home route
+// Home route - serve the frontend page
 app.get("/", (req, res) => {
-  res.send("API IS RUNNING 🚀");
+  res.sendFile(path.join(__dirname, "public", "index.html"));
 });
 
 // Test route
