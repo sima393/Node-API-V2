@@ -11,6 +11,9 @@ const getProducts = asyncHandler(async(req, res) => {
 const getProduct = asyncHandler(async(req, res) => {
     const { id } = req.params;
     const product = await Product.findById(id);
+    if (!product) {
+        return res.status(404).json({ message: 'Product not found' });
+    }
     res.status(200).json(product);
 });
 
@@ -24,6 +27,9 @@ const createProduct = asyncHandler(async(req, res) => {
 const updateProduct = asyncHandler(async(req, res) => {
     const { id } = req.params;
     const product = await Product.findByIdAndUpdate(id, req.body, { new: true });
+    if (!product) {
+        return res.status(404).json({ message: 'Product not found' });
+    }
     res.status(200).json(product);
 });
 
@@ -31,6 +37,9 @@ const updateProduct = asyncHandler(async(req, res) => {
 const deleteProduct = asyncHandler(async(req, res) => {
     const { id } = req.params;
     const product = await Product.findByIdAndDelete(id);
+    if (!product) {
+        return res.status(404).json({ message: 'Product not found' });
+    }
     res.status(200).json(product);
 });
 

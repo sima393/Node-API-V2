@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Catalog</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 50px;
+        }
+
+        header h1 {
+            font-size: 42px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        header p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .nav-links {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            margin: 0 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            background: linear-gradient(135deg, #e5e7eb 0%, #d1d5db 100%);
+        }
+
+        .product-placeholder {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(135deg, #e5e7eb 0%, #d1d5db 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6b7280;
+            font-size: 14px;
+            border-bottom: 3px dashed #9ca3af;
+        }
+
+        .product-content {
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 12px;
+        }
+
+        .product-specs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .spec {
+            background: #f3f4f6;
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .spec-label {
+            font-size: 12px;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .spec-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #667eea;
+            margin-top: 4px;
+        }
+
+        .price-section {
+            margin-top: auto;
+            padding-top: 16px;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .price {
+            font-size: 28px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .add-to-cart {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .add-to-cart:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 8px;
+            margin-left: auto;
+        }
+
+        .edit-btn, .delete-btn {
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+        }
+
+        .edit-btn {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        .edit-btn:hover {
+            background-color: #bfdbfe;
+        }
+
+        .delete-btn {
+            background-color: #fee2e2;
+            color: #dc2626;
+        }
+
+        .delete-btn:hover {
+            background-color: #fecaca;
+        }
+
+        .loading {
+            text-align: center;
+            color: white;
+            font-size: 20px;
+            padding: 40px;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: white;
+            padding: 60px 20px;
+        }
+
+        .empty-state h2 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            font-size: 18px;
+            opacity: 0.8;
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            padding-top: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: 20px;
+            }
+
+            header h1 {
+                font-size: 28px;
+            }
+
+            .product-image,
+            .product-placeholder {
+                height: 180px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛍️ Product Catalog</h1>
+            <p>Browse our amazing collection</p>
+        </header>
+
+        <div class="nav-links">
+            <a href="/">← Back to Management</a>
+        </div>
+
+        <div id="productsContainer" class="products-grid"></div>
+
+        <footer>
+            <p>&copy; 2026 Product Store. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api/products';
+        const productsContainer = document.getElementById('productsContainer');
+
+        async function loadProducts() {
+            try {
+                productsContainer.innerHTML = '<div class="loading">Loading products...</div>';
+
+                const response = await fetch(API_URL);
+                if (!response.ok) throw new Error('Failed to fetch products');
+
+                const products = await response.json();
+                productsContainer.innerHTML = '';
+
+                if (products.length === 0) {
+                    productsContainer.innerHTML = `
+                        <div style="grid-column: 1 / -1;">
+                            <div class="empty-state">
+                                <h2>No Products Available</h2>
+                                <p>Check back soon for new items!</p>
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                products.forEach(product => {
+                    const card = createProductCard(product);
+                    productsContainer.appendChild(card);
+                });
+            } catch (error) {
+                console.error('Error:', error);
+                productsContainer.innerHTML = `
+                    <div style="grid-column: 1 / -1;">
+                        <div class="error">⚠️ Could not load products. Please try again later.</div>
+                    </div>
+                `;
+            }
+        }
+
+        function createProductCard(product) {
+            const card = document.createElement('div');
+            card.className = 'product-card';
+
+            const imageHTML = product.image
+                ? `<img src="${product.image}" alt="${product.name}" class="product-image" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"/><div class="product-placeholder" style="display:none;">No Image Available</div>`
+                : `<div class="product-placeholder">No Image Available</div>`;
+
+            card.innerHTML = `
+                ${imageHTML}
+                <div class="product-content">
+                    <h3 class="product-name">${product.name}</h3>
+                    <div class="product-specs">
+                        <div class="spec">
+                            <div class="spec-label">Quantity</div>
+                            <div class="spec-value">${product.quantity ?? 0}</div>
+                        </div>
+                        <div class="spec">
+                            <div class="spec-label">In Stock</div>
+                            <div class="spec-value">${(product.quantity ?? 0) > 0 ? '✓' : '✗'}</div>
+                        </div>
+                    </div>
+                    <div class="price-section">
+                        <div class="price">$${(product.price ?? 0).toFixed(2)}</div>
+                        <div class="button-group">
+                            <button class="edit-btn" onclick="editProduct('${product._id}', '${product.name}', ${product.quantity}, ${product.price}, '${product.image || ''}')">Edit</button>
+                            <button class="delete-btn" onclick="deleteProduct('${product._id}')">Delete</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            return card;
+        }
+
+        async function editProduct(id, name, quantity, price, image) {
+            const newName = prompt('Update product name:', name);
+            if (!newName || newName.trim() === '') return;
+
+            const newQuantity = prompt('Update quantity:', quantity);
+            if (newQuantity === null) return;
+
+            const newPrice = prompt('Update price:', price);
+            if (newPrice === null) return;
+
+            const newImage = prompt('Update image URL (optional):', image);
+            if (newImage === null) return;
+
+            const body = {
+                name: newName.trim(),
+                quantity: Number(newQuantity) || 0,
+                price: Number(newPrice) || 0,
+                image: newImage.trim() || undefined,
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+
+                if (response.ok) {
+                    loadProducts();
+                    alert('Product updated successfully!');
+                } else {
+                    alert('Failed to update product');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error updating product');
+            }
+        }
+
+        async function deleteProduct(id) {
+            if (!confirm('Are you sure you want to delete this product?')) return;
+
+            try {
+                const response = await fetch(`${API_URL}/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    loadProducts();
+                    alert('Product deleted successfully!');
+                } else {
+                    alert('Failed to delete product');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error deleting product');
+            }
+        }
+
+    </script>
+</body>
+</html>
