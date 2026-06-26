@@ -19,16 +19,16 @@
         /* The Main Container Card */
         .main-container {
             width: 100%;
-            max-width: 800px;
+            max-width: 1400px;
             background-color: #ffffff;
-            padding: 30px;
+            padding: 40px;
             border-radius: 12px;
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
         }
 
         h1 {
             margin-top: 0;
-            margin-bottom: 24px;
+            margin-bottom: 16px;
             color: #111827;
         }
 
@@ -36,11 +36,14 @@
         .form-group {
             display: flex;
             gap: 10px;
-            margin-bottom: 24px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
         }
 
-        input[type="text"] {
+        input[type="text"],
+        input[type="number"] {
             flex: 1;
+            min-width: 120px;
             padding: 12px;
             border: 1px solid #d1d5db;
             border-radius: 6px;
@@ -48,7 +51,8 @@
             outline: none;
         }
 
-        input[type="text"]:focus {
+        input[type="text"]:focus,
+        input[type="number"]:focus {
             border-color: #2563eb;
         }
 
@@ -83,6 +87,57 @@
             font-size: 16px;
             font-weight: 500;
             color: #374151;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .product-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .product-image {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid #e5e7eb;
+            flex-shrink: 0;
+        }
+
+        .product-placeholder {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #e5e7eb 0%, #d1d5db 100%);
+            border-radius: 8px;
+            border: 2px dashed #9ca3af;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6b7280;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        .product-details {
+            flex: 1;
+            margin-left: 16px;
+        }
+
+        .product-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #111827;
+            margin: 0;
+        }
+
+        .product-info {
+            font-size: 14px;
+            color: #6b7280;
+            margin-top: 8px;
+        }
+
+        .product-info strong {
+            color: #2563eb;
         }
 
         .actions {
@@ -118,6 +173,9 @@
 
         <div class="form-group">
             <input type="text" id="productInput" placeholder="Enter product name...">
+            <input type="number" id="quantityInput" placeholder="Quantity" min="0">
+            <input type="number" id="priceInput" placeholder="Price" min="0" step="0.01">
+            <input type="text" id="imageInput" placeholder="Image URL (optional)">
             <button id="addBtn">Add Product</button>
         </div>
 
@@ -128,6 +186,9 @@
         // Always use the backend API server on localhost:3000
         const API_URL = 'http://localhost:3000/api/products';
         const productInput = document.getElementById('productInput');
+        const quantityInput = document.getElementById('quantityInput');
+        const priceInput = document.getElementById('priceInput');
+        const imageInput = document.getElementById('imageInput');
         const addBtn = document.getElementById('addBtn');
         const productsContainer = document.getElementById('productsContainer');
 
@@ -136,10 +197,8 @@
             try {
                 const response = await fetch(API_URL);
                 if (!response.ok) throw new Error('Network response error');
-                
+
                 const products = await response.json();
-                
-                // Clear existing old items
                 productsContainer.innerHTML = '';
 
                 if (products.length === 0) {
@@ -147,18 +206,8 @@
                     return;
                 }
 
-                // Render each product row dynamically
                 products.forEach(product => {
-                    const productRow = document.createElement('div');
-                    productRow.className = 'product-item';
-                    productRow.innerHTML = `
-                        <span>${product.name}</span>
-                        <div class="actions">
-                            <button class="edit-btn" onclick="editProduct('${product._id}', '${product.name}')">Edit</button>
-                            <button class="delete-btn" onclick="deleteProduct('${product._id}')">Delete</button>
-                        </div>
-                    `;
-                    productsContainer.appendChild(productRow);
+                    productsContainer.appendChild(createProductItem(product));
                 });
             } catch (error) {
                 console.error('Error fetching data:', error);
@@ -166,24 +215,70 @@
             }
         }
 
+        function createProductItem(product) {
+            const productRow = document.createElement('div');
+            productRow.className = 'product-item';
+            
+            const imageHTML = product.image 
+                ? `<img src="${product.image}" alt="${product.name}" class="product-image" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"/><div class="product-placeholder" style="display:none;">No Image</div>`
+                : `<div class="product-placeholder">No Image</div>`;
+            
+            productRow.innerHTML = `
+                ${imageHTML}
+                <div class="product-details">
+                    <p class="product-name">${product.name}</p>
+                    <div class="product-info">
+                        <div>Quantity: <strong>${product.quantity ?? 0}</strong></div>
+                        <div>Price: <strong>$${(product.price ?? 0).toFixed(2)}</strong></div>
+                        ${product.image ? `<div style="margin-top: 6px; font-size: 12px; color: #9ca3af; word-break: break-all;">${product.image}</div>` : ''}
+                    </div>
+                </div>
+                <div class="actions">
+                    <button type="button" class="edit-btn">Edit</button>
+                    <button type="button" class="delete-btn">Delete</button>
+                </div>
+            `;
+
+            productRow.querySelector('.edit-btn').addEventListener('click', () => editProduct(product));
+            productRow.querySelector('.delete-btn').addEventListener('click', () => deleteProduct(product._id));
+
+            return productRow;
+        }
+
         // 2. CREATE NEW PRODUCT (POST)
         async function handleAddProduct() {
             const name = productInput.value.trim();
+            const quantity = Number(quantityInput.value);
+            const price = Number(priceInput.value);
+            const image = imageInput.value.trim();
+
             if (!name) {
                 alert('Please enter a product name');
                 return;
+            }
+
+            const body = {
+                name,
+                quantity: Number.isNaN(quantity) ? 0 : quantity,
+                price: Number.isNaN(price) ? 0 : price,
+            };
+
+            if (image) {
+                body.image = image;
             }
 
             try {
                 const response = await fetch(API_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ name: name })
+                    body: JSON.stringify(body)
                 });
 
                 if (response.ok) {
-                    productInput.value = ''; // Reset text input
-                    loadProducts();          // Live reload the list
+                    productInput.value = '';
+                    loadProducts();
+                } else {
+                    console.error('Create failed:', response.statusText);
                 }
             } catch (error) {
                 console.error('Error adding product:', error);
@@ -200,7 +295,9 @@
                 });
 
                 if (response.ok) {
-                    loadProducts(); // Live reload list
+                    loadProducts();
+                } else {
+                    console.error('Delete failed:', response.statusText);
                 }
             } catch (error) {
                 console.error('Error deleting product:', error);
@@ -208,26 +305,43 @@
         }
 
         // 4. EDIT PRODUCT (PUT)
-        async function editProduct(id, currentName) {
-            const newName = prompt('Update product name:', currentName);
+        async function editProduct(product) {
+            const newName = prompt('Update product name:', product.name);
             if (!newName || newName.trim() === '') return;
 
+            const newQuantity = prompt('Update quantity:', product.quantity ?? 0);
+            if (newQuantity === null) return;
+
+            const newPrice = prompt('Update price:', product.price ?? 0);
+            if (newPrice === null) return;
+
+            const newImage = prompt('Update image URL (optional):', product.image ?? '');
+            if (newImage === null) return;
+
+            const body = {
+                name: newName.trim(),
+                quantity: Number(newQuantity) || 0,
+                price: Number(newPrice) || 0,
+                image: newImage.trim() || undefined,
+            };
+
             try {
-                const response = await fetch(`${API_URL}/${id}`, {
+                const response = await fetch(`${API_URL}/${product._id}`, {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ name: newName.trim() })
+                    body: JSON.stringify(body)
                 });
 
                 if (response.ok) {
                     loadProducts();
+                } else {
+                    console.error('Update failed:', response.statusText);
                 }
             } catch (error) {
                 console.error('Error updating product:', error);
             }
         }
 
-        // Event listeners to boot operations
         addBtn.addEventListener('click', handleAddProduct);
         window.addEventListener('DOMContentLoaded', loadProducts);
     </script>
